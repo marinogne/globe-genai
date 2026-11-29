@@ -10,6 +10,221 @@ from PIL import Image
 from streamlit_folium import st_folium
 from validacao import carregarDados, montarAvisos, limparLinhasInvalidas
 from countries_in_continents import identificar_continente
+from PIL import Image
+
+
+def aplicarEstilos():
+    st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Plus+Jakarta+Sans:wght@700&display=swap');
+    /*Aviso Inicial*/
+        /* Retângulo arredondado*/
+    [class*="st-key-avisos_"] [data-testid="stAlert"],
+    [class*="st-key-avisos_"] [data-testid="stAlert"] > div {
+        background-color: #354b62 !important;   /* cor do fundo */
+        border: 1px solid #007A94;              /* borda opcional */
+        border-radius: 0.5rem;
+    }
+
+        /* Texto dentro do aviso */
+    [class*="st-key-avisos_"] [data-testid="stAlert"] p,
+    [class*="st-key-avisos_"] [data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
+        color: #FFFFFF !important;              /* cor do texto */
+    }
+
+        /* Fundo do container (qualquer key que comece com "aviso_") */
+    [class*="st-key-aviso_"] {
+        background-color: #E8F4FD;
+        padding: 1rem;
+        border-radius: 0.5rem;
+    }
+
+    /*Botão Ignorar*/
+        /* Fundo do botão (qualquer key que comece com "ignorar_") */
+    [class*="st-key-ignorar_"] button {
+        background-color: #00E676;
+        color: white;
+        border: none;
+    }
+    [class*="st-key-ignorar_"] button:hover {
+        background-color: #09A869;
+        color: white;
+    }
+
+    /* Tabela ver mais*/
+        /* Caixa do expander */
+    [class*="st-key-detalhes_"] [data-testid="stExpander"] details {
+        background-color: #DBFBEC;
+        border: 1px solid #7C5CFF;
+        border-radius: 0.5rem;
+    }
+
+        /* Título ("Ver mais") */
+    [class*="st-key-detalhes_"] [data-testid="stExpander"] summary p {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    /*Texto Descrição*/
+    .st-key-descricao p {
+    color: #1B2A3A;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1rem;
+    }
+
+    /*Filtro de Pesquisa*/
+        /*Subtitulo Filters and Search*/
+    .st-key-filtros_titulo h3 {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    /* Filtros (dropdowns) */
+        /* Rótulo ("Continent") */
+    [class*="st-key-filtro_"] label p {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+    }
+
+        /* Caixa fechada (fundo e borda) */
+    [class*="st-key-filtro_"] [role="combobox"],
+    [class*="st-key-filtro_"] div:has(> [role="combobox"]) {
+        background-color: #DBFBEC !important;
+        border-radius: 0.5rem !important;
+    }
+    [class*="st-key-filtro_"] [role="combobox"] {
+        border: 1px solid #7FE3FF !important;
+    }
+
+        /* Texto e elementos internos */
+    [class*="st-key-filtro_"] [role="combobox"] * {
+        color: #0A2540 !important;
+        font-family: 'Poppins', sans-serif !important;
+        background-color: transparent !important;
+    }
+
+        /* Setinha */
+    [class*="st-key-filtro_"] [role="combobox"] svg {
+        fill: #0A2540 !important;
+    }
+
+        /* Lista de opções (quando abre) */
+    [role="listbox"] {
+        background-color: #F4F5F7 !important;   /* cinza fantasma */
+    }
+
+        /* Estado normal: letra escura */
+    [role="listbox"] [role="option"],
+    [role="listbox"] [role="option"] * {
+        color: #0A2540 !important;
+        font-family: 'Poppins', sans-serif !important;
+        background-color: transparent !important;
+    }
+
+        /* Mouse em cima: fundo escuro e letra branca */
+    [role="listbox"] [role="option"]:hover,
+    [role="listbox"] [role="option"]:hover * {
+        background-color: #0A2540 !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Menu retrátil */
+        /* Botão que abre o popover */
+    .st-key-menu_regioes [data-testid="stPopover"] button {
+        background-color: #00E676;
+        color: #FFFFFF;
+        border: none;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+    }
+    .st-key-menu_regioes [data-testid="stPopover"] button:hover {
+        background-color: #09A869;
+        color: white;
+    }
+
+        /* Painel que abre (fundo e borda) */
+    [data-testid="stPopoverBody"] {
+        background-color: #DBFBEC;
+        border: 1px solid #007A94;
+        border-radius: 0.5rem;
+    }
+
+        /* Título (nome do país / "All regions") */
+    [data-testid="stPopoverBody"] h3 {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+    }
+
+        /* Legenda (contagem de pesquisadores, instituições...) */
+    [data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] {
+        color: #354b62;
+        font-family: 'Poppins', sans-serif;
+    }
+
+        /* Texto das instituições e lista de pesquisadores */
+    [data-testid="stPopoverBody"] [data-testid="stMarkdown"] p,
+    [data-testid="stPopoverBody"] [data-testid="stMarkdown"] li {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+    }
+
+        /* Botões de países e botão voltar */
+    [class*="st-key-pais_"] button,
+    .st-key-voltar_menu button {
+        background-color: #FFFFFF;
+        color: #0A2540;
+        border: 1px solid #007A94;
+        font-family: 'Poppins', sans-serif;
+        justify-content: flex-start;   /* texto alinhado à esquerda */
+    }
+    [class*="st-key-pais_"] button:hover,
+    .st-key-voltar_menu button:hover {
+        background-color: #354B62;
+        color: #FFFFFF;
+    }
+
+    /* Campo de pesquisa */
+        /* Caixa (fundo e borda) */
+    [class*="st-key-filtro_pesquisa"] [data-testid="stTextInputRootElement"] {
+        background-color: #DBFBEC !important;
+        border: 1px solid #007A94 !important;
+        border-radius: 0.5rem !important;
+    }
+
+        /* Elementos internos transparentes, para o fundo de fora aparecer */
+    [class*="st-key-filtro_pesquisa"] [data-testid="stTextInputRootElement"] div {
+        background-color: transparent !important;
+    }
+
+        /* Texto digitado */
+    [class*="st-key-filtro_pesquisa"] input {
+        background-color: transparent !important;
+        color: #0A2540 !important;
+        font-family: 'Poppins', sans-serif !important;
+    }
+
+        /* Texto de exemplo (placeholder) */
+    [class*="st-key-filtro_pesquisa"] input::placeholder {
+        color: #5B7083 !important;
+        opacity: 1;
+    }
+
+        /* Quando o campo está selecionado (clicado) */
+    [class*="st-key-filtro_pesquisa"] [data-testid="stTextInputRootElement"]:focus-within {
+        border-color: #043f77 !important;
+        box-shadow: 0 0 0 1px #09A869 !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+#Aplica os estilos de imediato.
+aplicarEstilos()
 
 st.html(
     """
@@ -50,14 +265,29 @@ def mostrarAvisos(avisos):
         if not st.session_state.get(mostrar, True):
             continue
 
-        st.warning(aviso["texto"])
-        with st.expander("Ver mais"):
-            st.dataframe(aviso["detalhes"])
+        #Renderiza Aviso dentro de um container que recebe o CSS
+        
+        with st.container(key=f"avisos_{aviso['id']}"):
+            st.warning(aviso["texto"])
+        with st.container(key=f"detalhes_{aviso['id']}"):
+            with st.expander("Ver mais"):
+                st.dataframe(aviso["detalhes"])
 
         if st.button("Ignorar", key=ignorar):
             st.session_state[mostrar] = False
             st.rerun()
 
+#Exibir titulo e logo
+logo = Image.open("/workspaces/globe-genai/Globe-genAiLogo-removebg-preview.png")
+col_Imagem, col_Titulo = st.columns([1, 12], vertical_alignment="center")
+with col_Imagem:
+    st.image(logo, width=80)
+with col_Titulo:
+    st.markdown(
+        '<link href="https://googleapis.com" rel="stylesheet">'
+        '<h1 style="color: #0A253F; font-family: \'Plus Jakarta Sans\', sans-serif; font-weight: 700;">Globe GenAI</h1>',
+    unsafe_allow_html=True)
+    
 # --- ÍCONES DAS INSTITUIÇÕES ---------------------------------------------------
 
 def chave_instituicao(valor):
@@ -133,10 +363,11 @@ def icone_circular_html(caminho):
     """
 
 # --- FIM ÍCONES ----------------------------------------------------------------
-
-st.title("Globe GenAI 🌎️")
+ 
+#Avisos
 mostrarAvisos(avisos)
-st.markdown("O projeto consiste na elaboração de um *software web* que permita a visualização em um mapa mundi das instituições registradas em um determinado `dataset`.")
+with st.container(key="descricao"):
+    st.markdown("\tO projeto consiste na elaboração de um *software web* que permita a visualização em um mapa mundi das instituições registradas em um determinado `dataset`.")
 
 # Modal (janela de diálogo dialog)
 @st.dialog("Informations about the institution", dismissible=True)
@@ -173,7 +404,8 @@ df_institutions_continents["Continent"] = (
 )
 
 # Interface do filtro e pesquisa
-st.subheader("Filters and Search")
+with st.container(key="filtros_titulo"):
+    st.subheader("Filters and Search", anchor=False)
 col1, col2 = st.columns(2)
 
 # Opções dos filtros
@@ -202,19 +434,20 @@ paises = sorted(
 
 # Ao trocar o continente, reinicia o filtro de país
 if st.session_state.get("continente_anterior") != continente_selecionado:
-    st.session_state["pais_selecionado"] = "Todos"
+    st.session_state["filtro_pais"] = "Todos"
     st.session_state["continente_anterior"] = continente_selecionado
 
 with col2:
     pais_selecionado = st.selectbox(
         "Region / Country",
         ["Todos"] + paises,
-        key="pais_selecionado"
+        key="filtro_pais"
     )
 
 pesquisa = st.text_input(
     "Search for a researcher, continent or university",
-    placeholder="Type a name, continent or university..."
+    placeholder="Type a name, continent or university...",
+    key="filtro_pesquisa",
 )
 
 # O que o filtro faz em cada caso
@@ -424,7 +657,7 @@ def menu_regioes(df_inst, df_pesq):
  
     pais_aberto = st.session_state["pais_menu"]
  
-    with st.container(horizontal_alignment="right"):
+    with st.container(key="menu_regioes", horizontal_alignment="right"):
         with st.popover("Mais informações"):
  
             if pais_aberto is None:
@@ -439,7 +672,7 @@ def menu_regioes(df_inst, df_pesq):
                     for pais in paises_menu:
                         st.button(
                             f"{pais} · {int(por_pais.get(pais, 0))}",
-                            key=f"btn_{pais}",
+                            key=f"pais_{pais}",
                             on_click=abrir_pais,
                             args=(pais,),
                             width="stretch",
@@ -448,7 +681,7 @@ def menu_regioes(df_inst, df_pesq):
             else:
                 st.button(
                     "← All regions",
-                    key="btn_voltar",
+                    key="voltar_menu",
                     on_click=voltar,
                 )
  
