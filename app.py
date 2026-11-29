@@ -7,6 +7,252 @@ import random
 from streamlit_folium import st_folium
 from validacao import carregarDados, montarAvisos, limparLinhasInvalidas
 from countries_in_continents import identificar_continente
+from PIL import Image
+
+import re
+from branca.element import MacroElement
+from jinja2 import Template
+
+PALETA_CONTINENTES = {
+    "North America": "#7C83FD",
+    "South America": "#2FBF8F",
+    "Europe": "#4FA3F7",
+    "Africa": "#F2A65A",
+    "Asia": "#F26D85",
+    "Oceania": "#2EC4B6",
+    "Australia": "#2EC4B6",
+    "Antarctica": "#9FB3C8",
+}
+
+
+class ElevarAoPassarMouse(MacroElement):
+    """Traz o continente sob o mouse para a frente, para a elevação não ficar escondida atrás dos vizinhos."""
+    _template = Template("""
+        {% macro script(this, kwargs) %}
+        (function () {
+            var mapa = {{ this._parent.get_name() }};
+            mapa.eachLayer(function (camada) {
+                var classe = camada.options && camada.options.className;
+                if (classe && classe.indexOf("continente") !== -1) {
+                    camada.on("mouseover", function () { camada.bringToFront(); });
+                }
+            });
+        })();
+        {% endmacro %}
+    """)
+
+def aplicarEstilos():
+    st.markdown("""
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Plus+Jakarta+Sans:wght@700&display=swap');
+    /*Aviso Inicial*/
+        /* Retângulo arredondado*/
+    [class*="st-key-avisos_"] [data-testid="stAlert"],
+    [class*="st-key-avisos_"] [data-testid="stAlert"] > div {
+        background-color: #354b62 !important;   /* cor do fundo */
+        border: 1px solid #007A94;              /* borda opcional */
+        border-radius: 0.5rem;
+    }
+
+        /* Texto dentro do aviso */
+    [class*="st-key-avisos_"] [data-testid="stAlert"] p,
+    [class*="st-key-avisos_"] [data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
+        color: #FFFFFF !important;              /* cor do texto */
+    }
+
+        /* Fundo do container (qualquer key que comece com "aviso_") */
+    [class*="st-key-aviso_"] {
+        background-color: #E8F4FD;
+        padding: 1rem;
+        border-radius: 0.5rem;
+    }
+
+    /*Botão Ignorar*/
+        /* Fundo do botão (qualquer key que comece com "ignorar_") */
+    [class*="st-key-ignorar_"] button {
+        background-color: #00E676;
+        color: white;
+        border: none;
+    }
+    [class*="st-key-ignorar_"] button:hover {
+        background-color: #09A869;
+        color: white;
+    }
+
+    /* Tabela ver mais*/
+        /* Caixa do expander */
+    [class*="st-key-detalhes_"] [data-testid="stExpander"] details {
+        background-color: #DBFBEC;
+        border: 1px solid #7C5CFF;
+        border-radius: 0.5rem;
+    }
+
+        /* Título ("Ver mais") */
+    [class*="st-key-detalhes_"] [data-testid="stExpander"] summary p {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    /*Texto Descrição*/
+    .st-key-descricao p {
+    color: #1B2A3A;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1rem;
+    }
+
+    /*Filtro de Pesquisa*/
+        /*Subtitulo Filters and Search*/
+    .st-key-filtros_titulo h3 {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    /* Filtros (dropdowns) */
+        /* Rótulo ("Continent") */
+    [class*="st-key-filtro_"] label p {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+    }
+
+        /* Caixa fechada (fundo e borda) */
+    [class*="st-key-filtro_"] [role="combobox"],
+    [class*="st-key-filtro_"] div:has(> [role="combobox"]) {
+        background-color: #DBFBEC !important;
+        border-radius: 0.5rem !important;
+    }
+    [class*="st-key-filtro_"] [role="combobox"] {
+        border: 1px solid #7FE3FF !important;
+    }
+
+        /* Texto e elementos internos */
+    [class*="st-key-filtro_"] [role="combobox"] * {
+        color: #0A2540 !important;
+        font-family: 'Poppins', sans-serif !important;
+        background-color: transparent !important;
+    }
+
+        /* Setinha */
+    [class*="st-key-filtro_"] [role="combobox"] svg {
+        fill: #0A2540 !important;
+    }
+
+        /* Lista de opções (quando abre) */
+    [role="listbox"] {
+        background-color: #F4F5F7 !important;   /* cinza fantasma */
+    }
+
+        /* Estado normal: letra escura */
+    [role="listbox"] [role="option"],
+    [role="listbox"] [role="option"] * {
+        color: #0A2540 !important;
+        font-family: 'Poppins', sans-serif !important;
+        background-color: transparent !important;
+    }
+
+        /* Mouse em cima: fundo escuro e letra branca */
+    [role="listbox"] [role="option"]:hover,
+    [role="listbox"] [role="option"]:hover * {
+        background-color: #0A2540 !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Menu retrátil */
+        /* Botão que abre o popover */
+    .st-key-menu_regioes [data-testid="stPopover"] button {
+        background-color: #00E676;
+        color: #FFFFFF;
+        border: none;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+    }
+    .st-key-menu_regioes [data-testid="stPopover"] button:hover {
+        background-color: #09A869;
+        color: white;
+    }
+
+        /* Painel que abre (fundo e borda) */
+    [data-testid="stPopoverBody"] {
+        background-color: #DBFBEC;
+        border: 1px solid #007A94;
+        border-radius: 0.5rem;
+    }
+
+        /* Título (nome do país / "All regions") */
+    [data-testid="stPopoverBody"] h3 {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+    }
+
+        /* Legenda (contagem de pesquisadores, instituições...) */
+    [data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] {
+        color: #354b62;
+        font-family: 'Poppins', sans-serif;
+    }
+
+        /* Texto das instituições e lista de pesquisadores */
+    [data-testid="stPopoverBody"] [data-testid="stMarkdown"] p,
+    [data-testid="stPopoverBody"] [data-testid="stMarkdown"] li {
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+    }
+
+        /* Botões de países e botão voltar */
+    [class*="st-key-pais_"] button,
+    .st-key-voltar_menu button {
+        background-color: #FFFFFF;
+        color: #0A2540;
+        border: 1px solid #007A94;
+        font-family: 'Poppins', sans-serif;
+        justify-content: flex-start;   /* texto alinhado à esquerda */
+    }
+    [class*="st-key-pais_"] button:hover,
+    .st-key-voltar_menu button:hover {
+        background-color: #354B62;
+        color: #FFFFFF;
+    }
+
+    /* Campo de pesquisa */
+        /* Caixa (fundo e borda) */
+    [class*="st-key-filtro_pesquisa"] [data-testid="stTextInputRootElement"] {
+        background-color: #DBFBEC !important;
+        border: 1px solid #007A94 !important;
+        border-radius: 0.5rem !important;
+    }
+
+        /* Elementos internos transparentes, para o fundo de fora aparecer */
+    [class*="st-key-filtro_pesquisa"] [data-testid="stTextInputRootElement"] div {
+        background-color: transparent !important;
+    }
+
+        /* Texto digitado */
+    [class*="st-key-filtro_pesquisa"] input {
+        background-color: transparent !important;
+        color: #0A2540 !important;
+        font-family: 'Poppins', sans-serif !important;
+    }
+
+        /* Texto de exemplo (placeholder) */
+    [class*="st-key-filtro_pesquisa"] input::placeholder {
+        color: #5B7083 !important;
+        opacity: 1;
+    }
+
+        /* Quando o campo está selecionado (clicado) */
+    [class*="st-key-filtro_pesquisa"] [data-testid="stTextInputRootElement"]:focus-within {
+        border-color: #043f77 !important;
+        box-shadow: 0 0 0 1px #09A869 !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+#Aplica os estilos de imediato.
+aplicarEstilos()
 
 st.html(
     """
@@ -229,31 +475,101 @@ def construir_mapa(df_institutions):
 
     mapa.get_root().header.add_child(
         folium.Element(
-            "<style>.leaflet-container { background: #0099bb; }</style>"
+            """
+            <style>
+            @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+            /* Oceano: cinza-azulado bem claro, com degradê suave */
+            .leaflet-container {
+                background: radial-gradient(circle at 50% 35%, #F6F8FB 0%, #E6ECF2 100%);
+            }
+
+            /* Aura: camada só de contorno, borrada, sem receber o mouse */
+            .glow {
+                filter: blur(5px);
+                pointer-events: none !important;
+            }
+
+            /* Continentes: elevação ao passar o mouse */
+            .continente {
+                cursor: pointer;
+                transition: transform 0.25s ease, filter 0.25s ease, fill-opacity 0.25s ease;
+            }
+            .continente:hover {
+                transform: translate(-2px, -5px);
+                filter: drop-shadow(4px 10px 8px rgba(10, 37, 64, 0.35));
+            }
+
+            /* Tooltips com aspecto de vidro */
+            .leaflet-tooltip {
+                background: rgba(255, 255, 255, 0.75);
+                backdrop-filter: blur(6px);
+                border: 1px solid rgba(255, 255, 255, 0.8);
+                border-radius: 8px;
+                box-shadow: 0 4px 14px rgba(10, 37, 64, 0.15);
+                color: #0A2540;
+                font-family: 'Poppins', sans-serif;
+            }
+
+            /* Ícones das instituições: crescem um pouco ao passar o mouse */
+            .marcador-instituicao { cursor: pointer; }
+            .marcador-instituicao .icone-instituicao {
+                transition: transform 0.15s ease, box-shadow 0.15s ease;
+            }
+            .marcador-instituicao:hover {
+                z-index: 100000 !important;
+            }
+            .marcador-instituicao:hover .icone-instituicao {
+                transform: scale(1.35);
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+            }
+            </style>
+            """
         )
     )
 
     COR_PADRAO = "#cccccc"
 
-    # Continentes
+    # Reúne nome e cor de cada continente
+    continentes = []
     for feature in geojson_data["features"]:
-
         props = feature.get("properties", {})
         nome = props.get("CONTINENT", "?")
-        cor = props.get("fill") or COR_PADRAO
+        cor = PALETA_CONTINENTES.get(nome) or props.get("fill") or COR_PADRAO
+        continentes.append((feature, nome, cor))
 
+    # 1) Efeito Aura Neon (por baixo): só contorno largo e borrado
+    for feature, nome, cor in continentes:
+        folium.GeoJson(
+            feature,
+            style_function=lambda _f, cor=cor: {
+                "fill": False,
+                "color": cor,
+                "weight": 8,
+                "opacity": 0.45,
+                "className": "glow",
+            },
+        ).add_to(mapa)
+
+    # 2) Continentes translúcidos, com contorno fino
+    for feature, nome, cor in continentes:
         folium.GeoJson(
             feature,
             name=nome,
             style_function=lambda _f, cor=cor: {
                 "fillColor": cor,
-                "fillOpacity": 0.75,
-                "color": "#333333",
-                "weight": 1.5,
+                "fillOpacity": 0.28,
+                "color": cor,
+                "weight": 1.2,
+                "opacity": 0.9,
+                "className": "continente",
             },
-            highlight_function=lambda _f: {
-                "fillOpacity": 0.95,
-                "weight": 2.5,
+            highlight_function=lambda _f, cor=cor: {
+                "fillColor": cor,
+                "fillOpacity": 0.72,
+                "color": cor,
+                "weight": 2.2,
+                "opacity": 1,
             },
             tooltip=folium.GeoJsonTooltip(
                 fields=["CONTINENT"],
@@ -278,6 +594,7 @@ def construir_mapa(df_institutions):
             ),
         ).add_to(mapa)
 
+    mapa.add_child(ElevarAoPassarMouse())
     return mapa
 
 #menu retratil
