@@ -276,7 +276,7 @@ def mostrarAvisos(avisos):
             st.rerun()
 
 #Exibir titulo e logo
-logo = Image.open("/workspaces/globe-genai/Globe-genAiLogo-removebg-preview.png")
+logo = Image.open("Globe-genAiLogo-removebg-preview.png")
 col_Imagem, col_Titulo = st.columns([1, 12], vertical_alignment="center")
 with col_Imagem:
     st.image(logo, width=80)
