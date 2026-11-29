@@ -6,12 +6,10 @@ from pathlib import Path
 import pandas as pd
 import folium
 import streamlit as st
-from PIL import Image
 from streamlit_folium import st_folium
 from validacao import carregarDados, montarAvisos, limparLinhasInvalidas
 from countries_in_continents import identificar_continente
 from PIL import Image
-
 
 def aplicarEstilos():
     st.markdown("""
