@@ -15,6 +15,8 @@ import re
 from branca.element import MacroElement
 from jinja2 import Template
 
+from html import escape
+
 PALETA_CONTINENTES = {
     "North America": "#7C83FD",
     "South America": "#2FBF8F",
@@ -250,6 +252,138 @@ def aplicarEstilos():
         border-color: #043f77 !important;
         box-shadow: 0 0 0 1px #09A869 !important;
     }
+
+    /* ===== Modal (st.dialog) ===== */
+    /* Fundo escurecido e desfocado atrás do modal */
+    div[data-testid="stDialog"] {
+        background-color: rgba(10, 37, 64, 0.45) !important;
+        backdrop-filter: blur(4px);
+    }
+
+        /* Caixa do modal */
+    div[data-testid="stDialog"] div[role="dialog"] {
+        background: linear-gradient(180deg, #FFFFFF 0%, #F1FDF7 100%);
+        border: 1px solid #007A94;
+        border-radius: 1rem;
+        box-shadow: 0 20px 50px rgba(10, 37, 64, 0.35);
+        font-family: 'Poppins', sans-serif;
+    }
+
+        /* Título e botão de fechar */
+    div[data-testid="stDialog"] div[role="dialog"] h2 {
+        color: #0A2540;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+    div[data-testid="stDialog"] button[aria-label="Close"] {
+        color: #0A2540;
+        border-radius: 50%;
+    }
+    div[data-testid="stDialog"] button[aria-label="Close"]:hover {
+        background-color: #DBFBEC;
+        color: #007A94;
+    }
+
+        /* Cabeçalho da instituição (logo + nome + chips) */
+    .modal-cabecalho {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        margin-bottom: 1.25rem;
+        background: #DBFBEC;
+        border: 1px solid #7FE3FF;
+        border-left: 6px solid var(--cor);
+        border-radius: 0.75rem;
+    }
+    .modal-nome {
+        color: #0A2540;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 700;
+        font-size: 1.3rem;
+        line-height: 1.25;
+        margin-bottom: 0.4rem;
+    }
+    .modal-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .chip-pais, .chip-continente {
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.15rem 0.65rem;
+        border-radius: 999px;
+    }
+    .chip-pais { background: #FFFFFF; color: #0A2540; border: 1px solid #007A94; }
+    .chip-continente { background: var(--cor); color: #FFFFFF; }
+
+        /* Seção "Researchers" */
+    .modal-secao {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        font-size: 1.05rem;
+    }
+    .modal-secao .contagem {
+        background: #0A2540;
+        color: #FFFFFF;
+        font-size: 0.75rem;
+        padding: 0.05rem 0.6rem;
+        border-radius: 999px;
+    }
+
+        /* Lista de pesquisadores */
+    .lista-pesquisadores {
+        list-style: none;
+        margin: 0;
+        padding: 0 0.25rem 0 0;
+        max-height: 320px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+    .lista-pesquisadores li {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin: 0;
+        padding: 0.45rem 0.7rem;
+        background: #FFFFFF;
+        border: 1px solid #7FE3FF;
+        border-radius: 0.6rem;
+        color: #0A2540;
+        font-family: 'Poppins', sans-serif;
+        transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .lista-pesquisadores li:hover {
+        background: #DBFBEC;
+        border-color: #007A94;
+        transform: translateX(3px);
+    }
+    .lista-pesquisadores .avatar {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #FFFFFF;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .modal-vazio {
+        padding: 0.8rem 1rem;
+        background: #FFFFFF;
+        border: 1px dashed #007A94;
+        border-radius: 0.6rem;
+        color: #354b62;
+        font-family: 'Poppins', sans-serif;
+    }
     </style>
     """, unsafe_allow_html=True)
 
@@ -367,8 +501,8 @@ def carregar_icone_base64(caminho, modificado_em):
         return None
 
 
-def icone_circular_html(caminho):
-    """HTML do ícone dentro de um círculo branco (None se não houver imagem utilizável)."""
+def icone_circular_html(caminho, cor="#007A94", tamanho=TAMANHO_ICONE):
+    """Logo da instituição dentro de um círculo branco com anel na cor do continente."""
     if caminho is None:
         return None
 
@@ -376,19 +510,40 @@ def icone_circular_html(caminho):
     if uri is None:
         return None
 
-    interno = int(TAMANHO_ICONE * 0.68)
+    interno = int(tamanho * 0.68)
     return f"""
         <div class="icone-instituicao" style="
-            width:{TAMANHO_ICONE}px; height:{TAMANHO_ICONE}px;
+            --cor:{cor};
+            width:{tamanho}px; height:{tamanho}px;
             box-sizing:border-box;
             border-radius:50%;
             background:#ffffff;
-            border:2px solid #1f3a5f;
-            box-shadow:0 1px 4px rgba(0,0,0,0.45);
+            border:2.5px solid {cor};
+            box-shadow:0 0 0 3px {cor}33, 0 4px 12px rgba(10,37,64,0.35);
             display:flex; align-items:center; justify-content:center;
             overflow:hidden;">
             <img src="{uri}"
                  style="width:{interno}px; height:{interno}px; object-fit:contain;" />
+        </div>
+    """
+
+
+def icone_padrao_html(cor="#007A94", tamanho=TAMANHO_ICONE):
+    """Marcador para instituições sem logo: círculo colorido com um ícone de escola."""
+    interno = int(tamanho * 0.52)
+    return f"""
+        <div class="icone-instituicao" style="
+            --cor:{cor};
+            width:{tamanho}px; height:{tamanho}px;
+            box-sizing:border-box;
+            border-radius:50%;
+            background:{cor};
+            border:2.5px solid #ffffff;
+            box-shadow:0 0 0 3px {cor}55, 0 4px 12px rgba(10,37,64,0.35);
+            display:flex; align-items:center; justify-content:center;">
+            <svg viewBox="0 0 24 24" width="{interno}" height="{interno}" fill="#ffffff">
+                <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+            </svg>
         </div>
     """
 
@@ -400,31 +555,74 @@ with st.container(key="descricao"):
     st.markdown("\tO projeto consiste na elaboração de um *software web* que permita a visualização em um mapa mundi das instituições registradas em um determinado `dataset`.")
 
 # Modal (janela de diálogo dialog)
+def iniciais(nome):
+    """'Ada Lovelace' -> 'AL'; nomes de uma palavra só viram a inicial."""
+    partes = nome.split()
+    if not partes:
+        return "?"
+    if len(partes) == 1:
+        return partes[0][0].upper()
+    return (partes[0][0] + partes[-1][0]).upper()
+
+
 @st.dialog("Informations about the institution", dismissible=True)
 def mostrar_instituicao(instituicao):
-    st.subheader(instituicao["University / Institute"])
-    st.write("**Country:**", instituicao["Country"])
+    continente = instituicao.get("Continent") or ""
+    cor = PALETA_CONTINENTES.get(continente) or "#007A94"
+
+    caminho = mapear_icones().get(chave_instituicao(instituicao["institution_id"]))
+    logo = icone_circular_html(caminho, cor, 64) or icone_padrao_html(cor, 64)
+
+    # IMPORTANTE: sem linhas em branco dentro do HTML, senão o markdown o quebra
+    chip_continente = (
+        f'<span class="chip-continente">{escape(continente)}</span>' if continente else ""
+    )
+    st.markdown(
+        f'<div class="modal-cabecalho" style="--cor:{cor};">'
+        f'{logo}'
+        f'<div>'
+        f'<div class="modal-nome">{escape(str(instituicao["University / Institute"]))}</div>'
+        f'<div class="modal-meta">'
+        f'<span class="chip-pais">📍 {escape(str(instituicao["Country"]))}</span>'
+        f'{chip_continente}'
+        f'</div></div></div>',
+        unsafe_allow_html=True,
+    )
 
     pesquisadores = df_researchers[
         df_researchers["institution_id"].astype(str)
         == str(instituicao["institution_id"])
     ]
+    nomes = sorted(
+        {
+            n.strip()
+            for n in pesquisadores["Research Name"].dropna().astype(str)
+            if n.strip()
+        },
+        key=str.lower,
+    )
 
-    st.subheader("Researchers")
+    st.markdown(
+        f'<div class="modal-secao">Researchers <span class="contagem">{len(nomes)}</span></div>',
+        unsafe_allow_html=True,
+    )
 
-    if pesquisadores.empty:
-        st.write("No researchers found.")
-    else:
-        st.dataframe(
-            pesquisadores[["Research Name"]].rename(
-                columns={
-                    "Research Name": "Nome do pesquisador"
-                }
-            ),
-            use_container_width=True,
-            hide_index=True,
+    if not nomes:
+        st.markdown(
+            '<div class="modal-vazio">No researchers found.</div>',
+            unsafe_allow_html=True,
         )
-
+    else:
+        itens = "".join(
+            f'<li><span class="avatar" style="background:{cor};">{escape(iniciais(n))}</span>'
+            f'<span>{escape(n)}</span></li>'
+            for n in nomes
+        )
+        st.markdown(
+            f'<ul class="lista-pesquisadores">{itens}</ul>',
+            unsafe_allow_html=True,
+        )
+        
 # Identificando o continente de cada instituição e salvando num df
 df_institutions_continents = df_institutions.copy()
 
@@ -616,17 +814,30 @@ def construir_mapa(df_institutions):
                 font-family: 'Poppins', sans-serif;
             }
 
-            /* Ícones das instituições: crescem um pouco ao passar o mouse */
+            /* Ícones das instituições: sobem e brilham na cor do continente */
             .marcador-instituicao { cursor: pointer; }
             .marcador-instituicao .icone-instituicao {
-                transition: transform 0.15s ease, box-shadow 0.15s ease;
+                transition: transform 0.25s ease, filter 0.25s ease;
             }
             .marcador-instituicao:hover {
                 z-index: 100000 !important;
             }
             .marcador-instituicao:hover .icone-instituicao {
-                transform: scale(1.35);
-                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+                transform: translateY(-4px) scale(1.3);
+                filter: drop-shadow(0 8px 6px rgba(10, 37, 64, 0.35))
+                        drop-shadow(0 0 8px var(--cor));
+            }
+
+            /* Tooltips: sem a setinha e com quebra de linha para nomes longos */
+            .leaflet-tooltip-top:before,
+            .leaflet-tooltip-bottom:before,
+            .leaflet-tooltip-left:before,
+            .leaflet-tooltip-right:before { display: none; }
+            .leaflet-tooltip {
+                width: max-content;
+                max-width: 260px;
+                white-space: normal;
+                padding: 6px 10px;
             }
             </style>
             """
@@ -687,32 +898,32 @@ def construir_mapa(df_institutions):
     icones = mapear_icones()
 
     for _, linha in df_institutions.iterrows():
-
         if pd.isna(linha["lat"]) or pd.isna(linha["lon"]):
             continue
 
+        cor_continente = PALETA_CONTINENTES.get(linha.get("Continent")) or "#007A94"
         caminho_icone = icones.get(chave_instituicao(linha["institution_id"]))
-        icone_html = icone_circular_html(caminho_icone)
 
-        if icone_html:
-            # Logo da instituição dentro de um círculo branco
-            icone = folium.DivIcon(
-                html=icone_html,
-                icon_size=(TAMANHO_ICONE, TAMANHO_ICONE),
-                icon_anchor=(TAMANHO_ICONE // 2, TAMANHO_ICONE // 2),   # centraliza no ponto
-                class_name="marcador-instituicao",                      # usado pelo CSS de hover
-            )
-        else:
-            # Sem ícone (arquivo ausente ou ilegível): marcador padrão
-            icone = folium.Icon(
-                color="darkblue",
-                icon="map-marker",
-                prefix="fa",
-            )
+        icone_html = (
+            icone_circular_html(caminho_icone, cor_continente)
+            or icone_padrao_html(cor_continente)
+        )
+
+        icone = folium.DivIcon(
+            html=icone_html,
+            icon_size=(TAMANHO_ICONE, TAMANHO_ICONE),
+            icon_anchor=(TAMANHO_ICONE // 2, TAMANHO_ICONE // 2),
+            class_name="marcador-instituicao",
+        )
 
         folium.Marker(
             location=[linha["lat"], linha["lon"]],
-            tooltip=linha["University / Institute"],
+            tooltip=folium.Tooltip(
+                f"<b>{escape(str(linha['University / Institute']))}</b><br>"
+                f"<span style='opacity:.7; font-size:.85em;'>{escape(str(linha['Country']))}</span>",
+                direction="top",
+                offset=(0, -TAMANHO_ICONE // 2),
+            ),
             icon=icone,
         ).add_to(mapa)
 
