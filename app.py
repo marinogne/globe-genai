@@ -11,6 +11,38 @@ from validacao import carregarDados, montarAvisos, limparLinhasInvalidas
 from countries_in_continents import identificar_continente
 from PIL import Image
 
+import re
+from branca.element import MacroElement
+from jinja2 import Template
+
+PALETA_CONTINENTES = {
+    "North America": "#7C83FD",
+    "South America": "#2FBF8F",
+    "Europe": "#4FA3F7",
+    "Africa": "#F2A65A",
+    "Asia": "#F26D85",
+    "Oceania": "#2EC4B6",
+    "Australia": "#2EC4B6",
+    "Antarctica": "#9FB3C8",
+}
+
+
+class ElevarAoPassarMouse(MacroElement):
+    """Traz o continente sob o mouse para a frente, para a elevação não ficar escondida atrás dos vizinhos."""
+    _template = Template("""
+        {% macro script(this, kwargs) %}
+        (function () {
+            var mapa = {{ this._parent.get_name() }};
+            mapa.eachLayer(function (camada) {
+                var classe = camada.options && camada.options.className;
+                if (classe && classe.indexOf("continente") !== -1) {
+                    camada.on("mouseover", function () { camada.bringToFront(); });
+                }
+            });
+        })();
+        {% endmacro %}
+    """)
+
 def aplicarEstilos():
     st.markdown("""
     <style>
@@ -550,7 +582,39 @@ def construir_mapa(df_institutions):
         folium.Element(
             """
             <style>
-            .leaflet-container { background: #0099bb; }
+            @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+            /* Oceano: cinza-azulado bem claro, com degradê suave */
+            .leaflet-container {
+                background: radial-gradient(circle at 50% 35%, #F6F8FB 0%, #E6ECF2 100%);
+            }
+
+            /* Aura: camada só de contorno, borrada, sem receber o mouse */
+            .glow {
+                filter: blur(5px);
+                pointer-events: none !important;
+            }
+
+            /* Continentes: elevação ao passar o mouse */
+            .continente {
+                cursor: pointer;
+                transition: transform 0.25s ease, filter 0.25s ease, fill-opacity 0.25s ease;
+            }
+            .continente:hover {
+                transform: translate(-2px, -5px);
+                filter: drop-shadow(4px 10px 8px rgba(10, 37, 64, 0.35));
+            }
+
+            /* Tooltips com aspecto de vidro */
+            .leaflet-tooltip {
+                background: rgba(255, 255, 255, 0.75);
+                backdrop-filter: blur(6px);
+                border: 1px solid rgba(255, 255, 255, 0.8);
+                border-radius: 8px;
+                box-shadow: 0 4px 14px rgba(10, 37, 64, 0.15);
+                color: #0A2540;
+                font-family: 'Poppins', sans-serif;
+            }
 
             /* Ícones das instituições: crescem um pouco ao passar o mouse */
             .marcador-instituicao { cursor: pointer; }
@@ -558,7 +622,7 @@ def construir_mapa(df_institutions):
                 transition: transform 0.15s ease, box-shadow 0.15s ease;
             }
             .marcador-instituicao:hover {
-                z-index: 100000 !important;      /* fica por cima dos ícones vizinhos */
+                z-index: 100000 !important;
             }
             .marcador-instituicao:hover .icone-instituicao {
                 transform: scale(1.35);
@@ -571,25 +635,46 @@ def construir_mapa(df_institutions):
 
     COR_PADRAO = "#cccccc"
 
-    # Continentes
+    # Reúne nome e cor de cada continente
+    continentes = []
     for feature in geojson_data["features"]:
-
         props = feature.get("properties", {})
         nome = props.get("CONTINENT", "?")
-        cor = props.get("fill") or COR_PADRAO
+        cor = PALETA_CONTINENTES.get(nome) or props.get("fill") or COR_PADRAO
+        continentes.append((feature, nome, cor))
 
+    # 1) Efeito Aura Neon (por baixo): só contorno largo e borrado
+    for feature, nome, cor in continentes:
+        folium.GeoJson(
+            feature,
+            style_function=lambda _f, cor=cor: {
+                "fill": False,
+                "color": cor,
+                "weight": 8,
+                "opacity": 0.45,
+                "className": "glow",
+            },
+        ).add_to(mapa)
+
+    # 2) Continentes translúcidos, com contorno fino
+    for feature, nome, cor in continentes:
         folium.GeoJson(
             feature,
             name=nome,
             style_function=lambda _f, cor=cor: {
                 "fillColor": cor,
-                "fillOpacity": 0.75,
-                "color": "#333333",
-                "weight": 1.5,
+                "fillOpacity": 0.28,
+                "color": cor,
+                "weight": 1.2,
+                "opacity": 0.9,
+                "className": "continente",
             },
-            highlight_function=lambda _f: {
-                "fillOpacity": 0.95,
-                "weight": 2.5,
+            highlight_function=lambda _f, cor=cor: {
+                "fillColor": cor,
+                "fillOpacity": 0.72,
+                "color": cor,
+                "weight": 2.2,
+                "opacity": 1,
             },
             tooltip=folium.GeoJsonTooltip(
                 fields=["CONTINENT"],
@@ -631,6 +716,7 @@ def construir_mapa(df_institutions):
             icon=icone,
         ).add_to(mapa)
 
+    mapa.add_child(ElevarAoPassarMouse())
     return mapa
 
 #menu retratil
