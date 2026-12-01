@@ -1,0 +1,355 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Plus+Jakarta+Sans:wght@700&display=swap');
+
+/* Initial Notice */
+/* Rounded Rectangle */
+[class*='st-key-avisos_'] [data-testid='stAlert'],
+[class*='st-key-avisos_'] [data-testid='stAlert'] > div {
+	background-color: #354b62 !important; /* background color */
+	border: 1px solid #007a94; /* optional border */
+	border-radius: 0.5rem;
+}
+
+/* Text inside the notice */
+[class*='st-key-avisos_'] [data-testid='stAlert'] p,
+[class*='st-key-avisos_']
+	[data-testid='stAlert']
+	[data-testid='stMarkdownContainer'] {
+	color: #ffffff !important; /* text color */
+}
+
+/* Notice container background (any key starting with "aviso_") */
+[class*='st-key-aviso_'] {
+	background-color: #e8f4fd;
+	padding: 1rem;
+	border-radius: 0.5rem;
+}
+
+/* Dismiss Button */
+/* Button background (any key starting with "ignorar_") */
+[class*='st-key-ignorar_'] button {
+	background-color: #00e676;
+	color: white;
+	border: none;
+}
+[class*='st-key-ignorar_'] button:hover {
+	background-color: #09a869;
+	color: white;
+}
+
+/* Expandable Details Table */
+/* Expander container */
+[class*='st-key-detalhes_'] [data-testid='stExpander'] details {
+	background-color: #dbfbec;
+	border: 1px solid #7c5cff;
+	border-radius: 0.5rem;
+}
+
+/* Title ("See more") */
+[class*='st-key-detalhes_'] [data-testid='stExpander'] summary p {
+	color: #0a2540;
+	font-family: 'Poppins', sans-serif;
+	font-size: 1.05rem;
+	font-weight: 600;
+}
+
+/* Description Text */
+.st-key-descricao p {
+	color: #1b2a3a;
+	font-family: 'Poppins', sans-serif;
+	font-size: 1.1rem;
+}
+
+/* Search Filters */
+/* Filters and Search Subtitle */
+.st-key-filtros_titulo h3 {
+	color: #0a2540;
+	font-family: 'Poppins', sans-serif;
+	font-size: 2rem;
+	font-weight: 600;
+}
+
+/* Filters (dropdowns) */
+/* Label ("Continent") */
+[class*='st-key-filtro_'] label p {
+	color: #0a2540;
+	font-family: 'Poppins', sans-serif;
+	font-weight: 600;
+}
+
+/* Closed dropdown (background and border) */
+[class*='st-key-filtro_'] [role='combobox'],
+[class*='st-key-filtro_'] div:has(> [role='combobox']) {
+	background-color: #dbfbec !important;
+	border-radius: 0.5rem !important;
+}
+[class*='st-key-filtro_'] [role='combobox'] {
+	border: 1px solid #7fe3ff !important;
+}
+
+/* Text and internal elements */
+[class*='st-key-filtro_'] [role='combobox'] * {
+	color: #0a2540 !important;
+	font-family: 'Poppins', sans-serif !important;
+	background-color: transparent !important;
+}
+
+/* Dropdown arrow */
+[class*='st-key-filtro_'] [role='combobox'] svg {
+	fill: #0a2540 !important;
+}
+
+/* Options list (when opened) */
+[role='listbox'] {
+	background-color: #f4f5f7 !important; /* ghost gray */
+}
+
+/* Default state: dark text */
+[role='listbox'] [role='option'],
+[role='listbox'] [role='option'] * {
+	color: #0a2540 !important;
+	font-family: 'Poppins', sans-serif !important;
+	background-color: transparent !important;
+}
+
+/* Hover state: dark background and white text */
+[role='listbox'] [role='option']:hover,
+[role='listbox'] [role='option']:hover * {
+	background-color: #0a2540 !important;
+	color: #ffffff !important;
+}
+
+/* Collapsible Menu */
+/* Button that opens the popover */
+.st-key-menu_regioes [data-testid='stPopover'] button {
+	background-color: #00e676;
+	color: #ffffff;
+	border: none;
+	font-family: 'Poppins', sans-serif;
+	font-weight: 600;
+}
+.st-key-menu_regioes [data-testid='stPopover'] button:hover {
+	background-color: #09a869;
+	color: white;
+}
+
+/* Popover panel (background and border) */
+[data-testid='stPopoverBody'] {
+	background-color: #dbfbec;
+	border: 1px solid #007a94;
+	border-radius: 0.5rem;
+}
+
+/* Title (country name / "All regions") */
+[data-testid='stPopoverBody'] h3 {
+	color: #0a2540;
+	font-family: 'Poppins', sans-serif;
+	font-weight: 600;
+}
+
+/* Caption (researcher count, institutions, etc.) */
+[data-testid='stPopoverBody'] [data-testid='stCaptionContainer'] {
+	color: #354b62;
+	font-family: 'Poppins', sans-serif;
+}
+
+/* Institution text and researcher list */
+[data-testid='stPopoverBody'] [data-testid='stMarkdown'] p,
+[data-testid='stPopoverBody'] [data-testid='stMarkdown'] li {
+	color: #0a2540;
+	font-family: 'Poppins', sans-serif;
+}
+
+/* Country buttons and back button */
+[class*='st-key-pais_'] button,
+.st-key-voltar_menu button {
+	background-color: #ffffff;
+	color: #0a2540;
+	border: 1px solid #007a94;
+	font-family: 'Poppins', sans-serif;
+	justify-content: flex-start; /* left-aligned text */
+}
+[class*='st-key-pais_'] button:hover,
+.st-key-voltar_menu button:hover {
+	background-color: #354b62;
+	color: #ffffff;
+}
+
+/* Search Field */
+/* Input box (background and border) */
+[class*='st-key-filtro_pesquisa'] [data-testid='stTextInputRootElement'] {
+	background-color: #dbfbec !important;
+	border: 1px solid #007a94 !important;
+	border-radius: 0.5rem !important;
+}
+
+/* Transparent internal elements, allowing the outer background to show through */
+[class*='st-key-filtro_pesquisa'] [data-testid='stTextInputRootElement'] div {
+	background-color: transparent !important;
+}
+
+/* Entered text */
+[class*='st-key-filtro_pesquisa'] input {
+	background-color: transparent !important;
+	color: #0a2540 !important;
+	font-family: 'Poppins', sans-serif !important;
+}
+
+/* Placeholder text */
+[class*='st-key-filtro_pesquisa'] input::placeholder {
+	color: #5b7083 !important;
+	opacity: 1;
+}
+
+/* When the field is focused (clicked) */
+[class*='st-key-filtro_pesquisa']
+	[data-testid='stTextInputRootElement']:focus-within {
+	border-color: #043f77 !important;
+	box-shadow: 0 0 0 1px #09a869 !important;
+}
+
+/* ===== Modal (st.dialog) ===== */
+/* Darkened and blurred background behind the modal */
+div[data-testid='stDialog'] {
+	background-color: rgba(10, 37, 64, 0.45) !important;
+	backdrop-filter: blur(4px);
+}
+
+/* Modal container */
+div[data-testid='stDialog'] div[role='dialog'] {
+	background: linear-gradient(180deg, #ffffff 0%, #f1fdf7 100%);
+	border: 1px solid #007a94;
+	border-radius: 1rem;
+	box-shadow: 0 20px 50px rgba(10, 37, 64, 0.35);
+	font-family: 'Poppins', sans-serif;
+}
+
+/* Title and close button */
+div[data-testid='stDialog'] div[role='dialog'] h2 {
+	color: #0a2540;
+	font-family: 'Plus Jakarta Sans', sans-serif;
+	font-weight: 700;
+	font-size: 1.25rem;
+}
+div[data-testid='stDialog'] button[aria-label='Close'] {
+	color: #0a2540;
+	border-radius: 50%;
+}
+div[data-testid='stDialog'] button[aria-label='Close']:hover {
+	background-color: #dbfbec;
+	color: #007a94;
+}
+
+/* Institution header (logo + name + chips) */
+.modal-cabecalho {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 1rem;
+	margin-bottom: 1.25rem;
+	background: #dbfbec;
+	border: 1px solid #7fe3ff;
+	border-left: 6px solid var(--cor);
+	border-radius: 0.75rem;
+}
+.modal-nome {
+	color: #0a2540;
+	font-family: 'Plus Jakarta Sans', sans-serif;
+	font-weight: 700;
+	font-size: 1.3rem;
+	line-height: 1.25;
+	margin-bottom: 0.4rem;
+}
+.modal-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+.chip-pais,
+.chip-continente {
+	font-family: 'Poppins', sans-serif;
+	font-size: 0.8rem;
+	font-weight: 600;
+	padding: 0.15rem 0.65rem;
+	border-radius: 999px;
+}
+.chip-pais {
+	background: #ffffff;
+	color: #0a2540;
+	border: 1px solid #007a94;
+}
+.chip-continente {
+	background: var(--cor);
+	color: #ffffff;
+}
+
+/* "Researchers" section */
+.modal-secao {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.6rem;
+	color: #0a2540;
+	font-family: 'Poppins', sans-serif;
+	font-weight: 600;
+	font-size: 1.05rem;
+}
+.modal-secao .contagem {
+	background: #0a2540;
+	color: #ffffff;
+	font-size: 0.75rem;
+	padding: 0.05rem 0.6rem;
+	border-radius: 999px;
+}
+
+/* Researcher list */
+.lista-pesquisadores {
+	list-style: none;
+	margin: 0;
+	padding: 0 0.25rem 0 0;
+	max-height: 320px;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+}
+.lista-pesquisadores li {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	margin: 0;
+	padding: 0.45rem 0.7rem;
+	background: #ffffff;
+	border: 1px solid #7fe3ff;
+	border-radius: 0.6rem;
+	color: #0a2540;
+	font-family: 'Poppins', sans-serif;
+	transition:
+		transform 0.2s ease,
+		background-color 0.2s ease,
+		border-color 0.2s ease;
+}
+.lista-pesquisadores li:hover {
+	background: #dbfbec;
+	border-color: #007a94;
+	transform: translateX(3px);
+}
+.lista-pesquisadores .avatar {
+	flex: 0 0 auto;
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #ffffff;
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+.modal-vazio {
+	padding: 0.8rem 1rem;
+	background: #ffffff;
+	border: 1px dashed #007a94;
+	border-radius: 0.6rem;
+	color: #354b62;
+	font-family: 'Poppins', sans-serif;
+}

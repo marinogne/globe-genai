@@ -4,7 +4,7 @@ from globe_genai.config import STYLES_PATH, MAP_STYLES_PATH
 
 def apply_styles() -> None:
   css = STYLES_PATH.read_text(encoding="utf-8")
-  st.markdown(f"<styless>{css}</styles>", unsafe_allow_html=True)
+  st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
   
 def apply_map_styles(map: folium.Map) -> None:
   css = MAP_STYLES_PATH.read_text(encoding="utf-8")
