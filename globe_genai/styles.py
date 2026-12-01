@@ -1,6 +1,6 @@
 import streamlit as st
 import folium
-from globa_genai.config import STYLES_PATH, MAP_STYLES_PATH
+from globe_genai.config import STYLES_PATH, MAP_STYLES_PATH
 
 def apply_styles() -> None:
   css = STYLES_PATH.read_text(encoding="utf-8")
