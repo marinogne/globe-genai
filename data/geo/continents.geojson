@@ -3613,7 +3613,7 @@
                 ]
             },
             "properties": {
-                "CONTINENT": "África",
+                "CONTINENT": "Africa",
                 "fill": "#e6a23c"
             }
         },
@@ -10013,7 +10013,7 @@
                 ]
             },
             "properties": {
-                "CONTINENT": "América Do Norte",
+                "CONTINENT": "North America",
                 "fill": "#8e6bbf"
             }
         },
@@ -14445,7 +14445,7 @@
                 ]
             },
             "properties": {
-                "CONTINENT": "Ásia",
+                "CONTINENT": "Asia",
                 "fill": "#d9534f"
             }
         },
@@ -15649,7 +15649,7 @@
                 ]
             },
             "properties": {
-                "CONTINENT": "América Do Sul",
+                "CONTINENT": "South America",
                 "fill": "#7cb342"
             }
         },
@@ -19821,7 +19821,7 @@
                 ]
             },
             "properties": {
-                "CONTINENT": "Europa",
+                "CONTINENT": "Europe",
                 "fill": "#5b8def"
             }
         },
@@ -22509,7 +22509,7 @@
                 ]
             },
             "properties": {
-                "CONTINENT": "Antártica",
+                "CONTINENT": "Antarctica",
                 "fill": "#cfd8dc"
             }
         }

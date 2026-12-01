@@ -1,8 +1,7 @@
-
 import unicodedata
 import re
 
-PAISES_POR_CONTINENTE = {
+COUNTRIES_BY_CONTINENT = {
 
     "Africa": [
         "Algeria",
@@ -223,38 +222,38 @@ PAISES_POR_CONTINENTE = {
 
 
 # ==================================================
-# NORMALIZAÇÃO DOS NOMES DOS PAÍSES
+# COUNTRY NAME NORMALIZATION
 # ==================================================
 
-def normalizar_nome(nome):
+def normalize_name(name):
 
-    texto = unicodedata.normalize(
+    text = unicodedata.normalize(
         "NFKD",
-        str(nome)
+        str(name)
     )
 
-    texto = "".join(
-        caractere
-        for caractere in texto
-        if not unicodedata.combining(caractere)
+    text = "".join(
+        character
+        for character in text
+        if not unicodedata.combining(character)
     )
 
-    texto = texto.casefold()
+    text = text.casefold()
 
-    texto = re.sub(
+    text = re.sub(
         r"[^a-z0-9]+",
         " ",
-        texto
+        text
     )
 
-    return texto.strip()
+    return text.strip()
 
 
 # ==================================================
-# NOMES ALTERNATIVOS DOS PAÍSES
+# ALTERNATIVE COUNTRY NAMES
 # ==================================================
 
-ALIASES_PAISES = {
+COUNTRY_ALIASES = {
 
     "Ivory Coast": "Côte d'Ivoire",
     "Cape Verde": "Cabo Verde",
@@ -320,7 +319,7 @@ ALIASES_PAISES = {
 
     "Palestine, State of": "Palestine",
 
-    # Nomes em português
+    # Names in Portuguese
 
     "Brasil": "Brazil",
     "Estados Unidos": "United States",
@@ -355,41 +354,41 @@ ALIASES_PAISES = {
 
 
 # ==================================================
-# DICIONÁRIO INVERSO: PAÍS -> CONTINENTE
+# REVERSE DICTIONARY: COUNTRY -> CONTINENT
 # ==================================================
 
-PAIS_PARA_CONTINENTE = {
+COUNTRY_TO_CONTINENT = {
 
-    normalizar_nome(pais): continente
+    normalize_name(country): continent
 
-    for continente, paises in PAISES_POR_CONTINENTE.items()
+    for continent, countries in COUNTRIES_BY_CONTINENT.items()
 
-    for pais in paises
+    for country in countries
 }
 
 
 # ==================================================
-# IDENTIFICAÇÃO DO CONTINENTE
+# CONTINENT IDENTIFICATION
 # ==================================================
 
-def identificar_continente(pais):
+def identify_continent(country):
 
-    if pais is None:
+    if country is None:
         return None
 
-    nome = normalizar_nome(pais)
+    name = normalize_name(country)
 
-    # Verifica se existe um nome alternativo
-    if nome in {
-        normalizar_nome(alias)
-        for alias in ALIASES_PAISES
+    # Check whether an alternative name exists
+    if name in {
+        normalize_name(alias)
+        for alias in COUNTRY_ALIASES
     }:
 
-        for alias, nome_correto in ALIASES_PAISES.items():
+        for alias, correct_name in COUNTRY_ALIASES.items():
 
-            if nome == normalizar_nome(alias):
+            if name == normalize_name(alias):
 
-                nome = normalizar_nome(nome_correto)
+                name = normalize_name(correct_name)
                 break
 
-    return PAIS_PARA_CONTINENTE.get(nome)
+    return COUNTRY_TO_CONTINENT.get(name)

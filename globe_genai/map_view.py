@@ -12,28 +12,29 @@ from globe_genai.data_validation import load_geojson
 from globe_genai.institution_dialog import circular_icon_html, default_icon_html, map_icons, institution_key
 from globe_genai.styles import apply_map_styles
 
-class ElevarAoPassarMouse(MacroElement):
-    """Traz o continente sob o mouse para a frente, para a elevação não ficar escondida atrás dos vizinhos."""
+
+class RaiseOnMouseover(MacroElement):
+    """Bring the continent under the mouse to the front so its highlight is not hidden behind neighboring continents."""
     _template = Template("""
         {% macro script(this, kwargs) %}
         (function () {
-            var mapa = {{ this._parent.get_name() }};
-            mapa.eachLayer(function (camada) {
-                var classe = camada.options && camada.options.className;
-                if (classe && classe.indexOf("continente") !== -1) {
-                    camada.on("mouseover", function () { camada.bringToFront(); });
+            var map = {{ this._parent.get_name() }};
+            map.eachLayer(function (layer) {
+                var className = layer.options && layer.options.className;
+                if (className && className.indexOf("continente") !== -1) {
+                    layer.on("mouseover", function () { layer.bringToFront(); });
                 }
             });
         })();
         {% endmacro %}
     """)
-    
-# Construindo o mapa
-def build_map(df_institutions):
 
+
+# Building the map
+def build_map(df_institutions):
     geojson_data = load_geojson()
 
-    mapa = folium.Map(
+    map = folium.Map(
         location=[10, 0],
         zoom_start=2,
         min_zoom=2,
@@ -44,140 +45,141 @@ def build_map(df_institutions):
         max_bounds_viscosity=1.0,
     )
 
-    apply_map_styles(mapa)
+    apply_map_styles(map)
 
-    COR_PADRAO = "#cccccc"
+    DEFAULT_COLOR = "#cccccc"
 
-    # Reúne nome e cor de cada continente
-    continentes = []
+    # Collect the name and color of each continent
+    continents = []
     for feature in geojson_data["features"]:
-        props = feature.get("properties", {})
-        nome = props.get("CONTINENT", "?")
-        cor = CONTINENTS_COLORS.get(nome) or props.get("fill") or COR_PADRAO
-        continentes.append((feature, nome, cor))
+        properties = feature.get("properties", {})
+        name = properties.get("CONTINENT", "?")
+        color = CONTINENTS_COLORS.get(name) or properties.get("fill") or DEFAULT_COLOR
+        continents.append((feature, name, color))
 
-    # 1) Efeito Aura Neon (por baixo): só contorno largo e borrado
-    for feature, nome, cor in continentes:
+    # 1) Neon glow effect (underneath): only a wide, blurred outline
+    for feature, name, color in continents:
         folium.GeoJson(
             feature,
-            style_function=lambda _f, cor=cor: {
+            style_function=lambda _f, color=color: {
                 "fill": False,
-                "color": cor,
+                "color": color,
                 "weight": 8,
                 "opacity": 0.45,
                 "className": "glow",
             },
-        ).add_to(mapa)
+        ).add_to(map)
 
-    # 2) Continentes translúcidos, com contorno fino
-    for feature, nome, cor in continentes:
+    # 2) Translucent continents with thin outlines
+    for feature, name, color in continents:
         folium.GeoJson(
             feature,
-            name=nome,
-            style_function=lambda _f, cor=cor: {
-                "fillColor": cor,
+            name=name,
+            style_function=lambda _f, color=color: {
+                "fillColor": color,
                 "fillOpacity": 0.28,
-                "color": cor,
+                "color": color,
                 "weight": 1.2,
                 "opacity": 0.9,
                 "className": "continente",
             },
-            highlight_function=lambda _f, cor=cor: {
-                "fillColor": cor,
+            highlight_function=lambda _f, color=color: {
+                "fillColor": color,
                 "fillOpacity": 0.72,
-                "color": cor,
+                "color": color,
                 "weight": 2.2,
                 "opacity": 1,
             },
             tooltip=folium.GeoJsonTooltip(
                 fields=["CONTINENT"],
-                aliases=["Continente:"],
+                aliases=["Continent:"],
                 sticky=True,
             ),
-        ).add_to(mapa)
+        ).add_to(map)
 
-    # Marcadores das instituições
-    icones = map_icons()
+    # Institution markers
+    icons = map_icons()
 
-    for _, linha in df_institutions.iterrows():
-        if pd.isna(linha["lat"]) or pd.isna(linha["lon"]):
+    for _, row in df_institutions.iterrows():
+        if pd.isna(row["lat"]) or pd.isna(row["lon"]):
             continue
 
-        cor_continente = CONTINENTS_COLORS.get(linha.get("Continent")) or "#007A94"
-        caminho_icone = icones.get(institution_key(linha["institution_id"]))
+        continent_color = CONTINENTS_COLORS.get(row.get("Continent")) or "#007A94"
+        icon_path = icons.get(institution_key(row["institution_id"]))
 
-        icone_html = (
-            circular_icon_html(caminho_icone, cor_continente)
-            or default_icon_html(cor_continente)
+        icon_html = (
+            circular_icon_html(icon_path, continent_color)
+            or default_icon_html(continent_color)
         )
 
-        icone = folium.DivIcon(
-            html=icone_html,
+        icon = folium.DivIcon(
+            html=icon_html,
             icon_size=(ICON_SIZE, ICON_SIZE),
             icon_anchor=(ICON_SIZE // 2, ICON_SIZE // 2),
             class_name="marcador-instituicao",
         )
 
         folium.Marker(
-            location=[linha["lat"], linha["lon"]],
+            location=[row["lat"], row["lon"]],
             tooltip=folium.Tooltip(
-                f"<b>{escape(str(linha['University / Institute']))}</b><br>"
-                f"<span style='opacity:.7; font-size:.85em;'>{escape(str(linha['Country']))}</span>",
+                f"<b>{escape(str(row['University / Institute']))}</b><br>"
+                f"<span style='opacity:.7; font-size:.85em;'>{escape(str(row['Country']))}</span>",
                 direction="top",
                 offset=(0, -ICON_SIZE // 2),
             ),
-            icon=icone,
-        ).add_to(mapa)
+            icon=icon,
+        ).add_to(map)
 
-    mapa.add_child(ElevarAoPassarMouse())
-    return mapa
-  
+    map.add_child(RaiseOnMouseover())
+    return map
+
+
 def render_map(filtered_df):
-  # ATENÇÃO: o mapa é reconstruído a CADA execução, de propósito.
-  # O st_folium reescreve os `_id` dos elementos do objeto folium ao gerar o
-  # script do mapa. Se o mesmo objeto for reaproveitado (ex.: guardado no
-  # st.session_state), o script gerado no rerun seguinte vem diferente e a
-  # chave do componente muda -> o mapa é recriado quebrado e "some".
-  # Com um mapa novo, o script só muda quando os marcadores mudam (filtros),
-  # e aí o componente é recriado do jeito certo.
-  mapa = build_map(filtered_df)
+    # IMPORTANT: the map is rebuilt on EVERY execution, intentionally.
+    # st_folium rewrites the `_id` values of folium object elements when generating
+    # the map script. If the same object is reused (e.g., stored in
+    # st.session_state), the script generated on the next rerun is different,
+    # and the component key changes -> the map is recreated in a broken state
+    # and "disappears".
+    # With a new map, the script only changes when the markers change (filters),
+    # so the component is recreated correctly.
+    map = build_map(filtered_df)
 
-  st_data = st_folium(
-      mapa,
-      use_container_width=True,
-      height=780,
-      key="mapa_instituicoes",
-      returned_objects=["last_object_clicked", "last_object_clicked_count"],
-  ) or {}
+    st_data = st_folium(
+        map,
+        use_container_width=True,
+        height=780,
+        key="mapa_instituicoes",
+        returned_objects=["last_object_clicked", "last_object_clicked_count"],
+    ) or {}
 
-  ponto = st_data.get("last_object_clicked")
-  contagem = st_data.get("last_object_clicked_count")
+    point = st_data.get("last_object_clicked")
+    click_count = st_data.get("last_object_clicked_count")
 
-  # Sem clique registrado (mapa recém-criado, por exemplo após mudar um
-  # filtro): libera o próximo clique, mesmo que seja no mesmo ícone.
-  if not ponto or "lat" not in ponto or "lng" not in ponto:
-      st.session_state.pop("ultimo_clique_tratado", None)
-      return None
+    # No click registered (for example, when the map has just been created
+    # after changing a filter): allow the next click, even if it is on the same icon.
+    if not point or "lat" not in point or "lng" not in point:
+        st.session_state.pop("ultimo_clique_tratado", None)
+        return None
 
-  latitude = ponto["lat"]
-  longitude = ponto["lng"]
+    latitude = point["lat"]
+    longitude = point["lng"]
 
-  # O contador sobe a cada clique, então clicar de novo no mesmo ícone
-  # (depois de fechar o modal) também abre o modal outra vez, enquanto
-  # reruns causados por outros widgets (ex.: digitar na busca) não reabrem.
-  clique = (contagem, latitude, longitude)
-  if st.session_state.get("ultimo_clique_tratado") == clique:
-      return None
+    # The counter increases with each click, so clicking the same icon again
+    # (after closing the modal) opens the modal again, while reruns caused by
+    # other widgets (e.g., typing in the search field) do not reopen it.
+    click = (click_count, latitude, longitude)
+    if st.session_state.get("ultimo_clique_tratado") == click:
+        return None
 
-  selecionada = filtered_df[
-      ((filtered_df["lat"] - latitude).abs() < 0.000001)
-      & ((filtered_df["lon"] - longitude).abs() < 0.000001)
-  ]
+    selected = filtered_df[
+        ((filtered_df["lat"] - latitude).abs() < 0.000001)
+        & ((filtered_df["lon"] - longitude).abs() < 0.000001)
+    ]
 
-  # Clique em um continente (e não em um ícone): nada a abrir
-  if selecionada.empty:
-      return None
+    # Click on a continent (not an icon): nothing to open
+    if selected.empty:
+        return None
 
-  st.session_state["ultimo_clique_tratado"] = clique
-  return selecionada.iloc[0]
-
+    st.session_state["ultimo_clique_tratado"] = click
+    return selected.iloc[0]
