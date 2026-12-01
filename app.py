@@ -7,7 +7,9 @@ from globe_genai.data_validation import load_data, load_dataframe, build_warning
 from globe_genai.filters import apply_filters
 from globe_genai.institution_dialog import show_institution
 from globe_genai.map_view import render_map
+from globe_genai.menu import regions_menu
 from globe_genai.styles import apply_styles
+from globe_genai.view import show_warnings
 
 apply_styles()
 
@@ -26,26 +28,6 @@ df_institutions, df_researchers = drop_invalid_rows(institutions, researchers)
                      # white circle diameter, in pixels
 
 df = load_dataframe()
-
-def show_warnings(warnings):
-    for warning in warnings:
-        show = f"mostrar_{warning['id']}"
-        ignore = f"ignorar_{warning['id']}"
-
-        if not st.session_state.get(show, True):
-            continue
-
-        # Render the warning inside a container styled with CSS
-
-        with st.container(key=f"avisos_{warning['id']}"):
-            st.warning(warning["texto"])
-        with st.container(key=f"detalhes_{warning['id']}"):
-            with st.expander("View details"):
-                st.dataframe(warning["detalhes"])
-
-        if st.button("Ignore", key=ignore):
-            st.session_state[show] = False
-            st.rerun()
 
 # Display title and logo
 logo = Image.open(LOGO_PATH)
@@ -140,87 +122,6 @@ if filtered_df.empty:
 # Collapsible menu
 if "country_menu" not in st.session_state:
     st.session_state["country_menu"] = None
-
-def open_country(country):
-    st.session_state["country_menu"] = country
-
-def go_back():
-    st.session_state["country_menu"] = None
-
-@st.fragment
-def regions_menu(df_inst, df_researchers):
-    df_pi = df_researchers.merge(df_inst, on="institution_id", how="inner")
-
-    researchers_by_country = df_pi.groupby("Country")["researcher_id"].nunique()
-    menu_countries = sorted(df_inst["Country"].dropna().unique())
-
-    if st.session_state["country_menu"] not in menu_countries:
-        st.session_state["country_menu"] = None
-
-    open_country_name = st.session_state["country_menu"]
-
-    with st.container(key="regions_menu", horizontal_alignment="right"):
-        with st.popover("More information"):
-
-            if open_country_name is None:
-                st.subheader("All regions")
-                st.caption(
-                    f"{df_pi['researcher_id'].nunique()} researchers · "
-                    f"{df_inst['institution_id'].nunique()} institutions · "
-                    f"{df_inst['Country'].nunique()} countries"
-                )
-
-                with st.container(height=420, border=False):
-                    for country in menu_countries:
-                        st.button(
-                            f"{country} · {int(researchers_by_country.get(country, 0))}",
-                            key=f"pais_{country}",
-                            on_click=open_country,
-                            args=(country,),
-                            width="stretch",
-                        )
-
-            else:
-                st.button(
-                    "← All regions",
-                    key="voltar_menu",
-                    on_click=go_back,
-                )
-
-                country_institutions = df_inst[df_inst["Country"] == open_country_name]
-                country_researchers = df_pi[df_pi["Country"] == open_country_name]
-                continent = ", ".join(
-                    sorted(country_institutions["Continent"].dropna().unique())
-                )
-
-                st.subheader(open_country_name)
-                st.caption(
-                    f"{country_researchers['researcher_id'].nunique()} researchers · "
-                    f"{country_institutions['institution_id'].nunique()} institutions · "
-                    f"{continent or '-'}"
-                )
-
-                with st.container(height=420, border=False):
-                    for _, institution in country_institutions.sort_values(
-                        "University / Institute"
-                    ).iterrows():
-                        names = (
-                            country_researchers[
-                                country_researchers["institution_id"]
-                                == institution["institution_id"]
-                            ]["Research Name"]
-                            .dropna()
-                            .astype(str)
-                            .str.strip()
-                            .sort_values()
-                            .tolist()
-                        )
-                        st.markdown(f"**{institution['University / Institute']}**")
-                        if names:
-                            st.markdown("\n".join(f"- {name}" for name in names))
-                        else:
-                            st.caption("No information found.")
-
 
 regions_menu(filtered_df, df_researchers)
 

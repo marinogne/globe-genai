@@ -9,9 +9,9 @@ from html import escape
 
 from globe_genai.config import ICON_SIZE, CONTINENTS_COLORS
 from globe_genai.data_validation import load_geojson
-from globe_genai.institution_dialog import circular_icon_html, default_icon_html, map_icons, institution_key
+from globe_genai.icons import circular_icon_html, default_icon_html, map_icons
 from globe_genai.styles import apply_map_styles
-
+from globe_genai.utils import institution_key
 
 class RaiseOnMouseover(MacroElement):
     """Bring the continent under the mouse to the front so its highlight is not hidden behind neighboring continents."""
