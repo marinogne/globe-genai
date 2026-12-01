@@ -7,8 +7,8 @@ import pandas as pd
 import folium
 import streamlit as st
 from streamlit_folium import st_folium
-from validacao import carregarDados, montarAvisos, limparLinhasInvalidas
-from countries_in_continents import identificar_continente
+from globa_genai.data_validation import carregarDados, montarAvisos, limparLinhasInvalidas
+from globa_genai.countries_in_continents import identificar_continente
 from PIL import Image
 
 import re

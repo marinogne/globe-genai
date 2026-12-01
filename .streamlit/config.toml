@@ -8,4 +8,4 @@ codeTextColor="white"
 
 [theme.sidebar]
 backgroundColor="0A2540"
-secondaryBackgroudColor = "8140ED"
+secondaryBackgroundColor = "8140ED"
